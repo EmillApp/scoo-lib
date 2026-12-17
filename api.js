@@ -93,6 +93,17 @@ const searchUsers = function (query) { return this.request('/users', { query }) 
 const me = function (id) { return this.request('/users/me') }
 const getUser = function (id, query) { return this.request(`/users/${id}`, { query }) }
 const updateUser = function (data) { return this.request('/users/me', { method: 'PATCH', data }) }
+const checkUsername = function (username) { return this.request('/users/check-username', { query: { username } }) }
+const getUserProfileFolder = function (id) { return this.request(`/users/${id}/profile-folder`) }
+
+const requestEmailChange = function (email) { return this.request('/users/me/email', { method: 'POST', data: { email } }) }
+const verifyEmailChange = function (code) { return this.request('/users/me/email/verify', { method: 'POST', data: { code } }) }
+const cancelEmailChange = function () { return this.request('/users/me/email', { method: 'DELETE' }) }
+
+const requestAccountDeletion = function () { return this.request('/users/me/delete', { method: 'POST', data: {} }) }
+const verifyAccountDeletion = function (code) { return this.request('/users/me/delete/verify', { method: 'POST', data: { code } }) }
+const deleteMe = function (password) { return this.request('/users/me', { method: 'DELETE', data: { password } }) }
+const cancelAccountDeletion = function () { return this.request('/users/me/delete', { method: 'DELETE' }) }
 
 const updateAvatar = function (data, file) {
   const imageFormData = new FormData() // eslint-disable-line no-undef
@@ -174,6 +185,10 @@ const getUserCards = function (id, query) { return this.request(`/users/${id}/ca
 const getUserChildren = function (id, query) { return this.request(`/users/${id}/children`, { query }) }
 const followUser = function (id) { return this.request(`/users/${id}/follow`, { method: 'GET' }) }
 const unfollowUser = function (id) { return this.request(`/users/${id}/unfollow`, { method: 'GET' }) }
+const followUserProfile = function (id) { return this.request(`/users/${id}/follow`, { method: 'POST' }) }
+const unfollowUserProfile = function (id) { return this.request(`/users/${id}/follow`, { method: 'DELETE' }) }
+const getFollowStatus = function (id) { return this.request(`/users/${id}/follow-status`) }
+const getMyFollowers = function (query) { return this.request('/users/me/followers', { query }) }
 
 const followDeck = function (id) { return this.request(`/decks/${id}/follow`) }
 const unfollowDeck = function (id) { return this.request(`/decks/${id}/unfollow`) }
@@ -191,8 +206,9 @@ const deletePost = function (id, data) { return this.request(`/feed/delete/${id}
 const getMyOrgsChannels = function (query) { return this.request('/orgchannels', { query }) }
 const postTimelineComment = function (id, data) { return this.request(`/feed/${id}/comments`, { method: 'POST', data }) }
 const deleteComment = function (id) { return this.request(`/comments/${id}`, { method: 'DELETE' }) }
-const likeComment = function (id) { return this.request(`/comments/${id}/likes`, { method: 'POST' }) }
-const unlikeComment = function (id) { return this.request(`/comments/${id}/likes`, { method: 'DELETE' }) }
+const editComment = function (id, data) { return this.request(`/comments/${id}`, { method: 'PATCH', data }) }
+const likeComment = function (id, type = 'like') { return this.request(`/comments/${id}/likes`, { method: 'POST', data: { type } }) }
+const unlikeComment = function (id, type = 'like') { return this.request(`/comments/${id}/likes`, { method: 'DELETE', data: { type } }) }
 const votePoll = function (postId, options) { return this.request(`/feed/${postId}/poll`, { method: 'POST', data: { options } }) }
 const getPollVoters = function (postId) { return this.request(`/feed/${postId}/poll`) }
 
@@ -214,6 +230,7 @@ const linkQuizToCard = function (id, data) { return this.request(`/cards/${id}/q
 const getUserQuizAnswers = function (id, query) { return this.request(`/users/${id}/quiz`, { query }) }
 const postQuizAnswer = function (id, data) { return this.request(`/quiz/${id}/answer`, { method: 'POST', data }) }
 const deleteQuiz = function (id) { return this.request(`/quiz/${id}`, { method: 'DELETE' }) }
+const answerContentQuiz = function (id, quizId, options) { return this.request(`/cards/${id}/quizzes/${encodeURIComponent(quizId)}/answer`, { method: 'POST', data: { options } }) }
 const getCardStepsQuizCompletion = function (id) { return this.request(`/users/me/quiz/${id}/answers`) }
 
 const getTask = function (id) { return this.request(`/tasks/${id}`, {}) }
@@ -249,6 +266,9 @@ const chatUnsubscribeMany = function (id, data) { return this.request(`/chat/${i
 const registerPushToken = function (data) { return this.request('/users/me/push-token', { method: 'POST', data }) }
 const revokePushToken = function (data) { return this.request('/users/me/push-token', { method: 'DELETE', data }) }
 const syncBadge = function (data) { return this.request('/users/me/badge', { method: 'POST', data }) }
+const getWebPushKey = function () { return this.request('/users/me/web-push') }
+const saveWebPushSubscription = function (subscription) { return this.request('/users/me/web-push', { method: 'POST', data: subscription }) }
+const deleteWebPushSubscription = function (endpoint) { return this.request('/users/me/web-push', { method: 'DELETE', data: { endpoint } }) }
 
 const searchGroups = function (query) { return this.request('/groups/search', { query }) }
 const getMyGroups = function (id) { return this.request('/users/me/groups', { method: 'GET' }) }
@@ -264,12 +284,29 @@ const joinGroup = function (id) { return this.request(`/groups/${id}/join`, { me
 const leaveGroup = function (id) { return this.request(`/groups/${id}/leave`, { method: 'POST' }) }
 const inviteUserToGroup = function (id, userId) { return this.request(`/groups/${id}/invite/${userId}`, { method: 'POST' }) }
 const acceptGroupInvite = function (id) { return this.request(`/groups/${id}/accept`, { method: 'POST' }) }
+const updateGroupMember = function (groupId, userId, data) { return this.request(`/groups/${groupId}/users/${userId}`, { method: 'PATCH', data }) }
 
-const createGroupInvite = function (id) { return this.request(`/groups/${id}/invite`, { method: 'POST' }) }
-const deleteGroupInvite = function (id) { return this.request(`/groups/${id}/invite`, { method: 'DELETE' }) }
-const joinGroupWithInvite = function (code) { return this.request(`/groups/invite/accept/${code}`, { method: 'POST' }) }
-const getGroupInviteData = function (code) { return this.request(`/groups/invite/${code}`, { method: 'GET' }) }
+const createGroupInvite = function (id, data = {}) { return this.request(`/groups/${id}/invite`, { method: 'POST', data }) }
+const deleteGroupInvite = function (id, { anonymous = false } = {}) { return this.request(`/groups/${id}/invite`, { method: 'DELETE', query: { anonymous } }) }
+const joinGroupWithInvite = function (code) { return this.request(`/groups/invite/accept/${encodeURIComponent(code)}`, { method: 'POST' }) }
+const getGroupInviteData = function (code) { return this.request(`/groups/invite/${encodeURIComponent(code)}`, { method: 'GET' }) }
 const getGroupInviteDataById = function (id) { return this.request(`/groups/${id}/invite`, { method: 'GET' }) }
+const getGroupEmailInvites = function (id, query) { return this.request(`/groups/${id}/email-invites`, { query }) }
+const remindGroupEmailInvites = function (id, data) { return this.request(`/groups/${id}/email-invites/remind`, { method: 'POST', data }) }
+
+const getGroupStats = function (id, query) { return this.request(`/groups/${id}/stats`, { query }) }
+const getGroupContentStats = function (id, query) { return this.request(`/groups/${id}/stats/contents`, { query }) }
+const getGroupCollectionStats = function (id, query) { return this.request(`/groups/${id}/stats/collections`, { query }) }
+const getGroupQuizAnswers = function (id, item, quiz, query) { return this.request(`/groups/${id}/stats/quizzes/${item}/${encodeURIComponent(quiz)}`, { query }) }
+const getOverviewStats = function (query) { return this.request('/overview/stats', { query }) }
+
+const getMyCourses = function () { return this.request('/courses/mine') }
+const getCourseProgress = function (id) { return this.request(`/courses/${id}/progress`) }
+const setCourseModule = function (id, moduleId, done) { return this.request(`/courses/${id}/modules/${encodeURIComponent(moduleId)}`, { method: 'PUT', data: { done } }) }
+const getGroupCourses = function (id) { return this.request(`/groups/${id}/courses`) }
+const setRequiredCourse = function (id, courseId, required) { return this.request(`/groups/${id}/courses/${courseId}/required`, { method: 'PUT', data: { required } }) }
+const getGroupCourseMembers = function (id, courseId) { return this.request(`/groups/${id}/courses/${courseId}/members`) }
+const assignCourse = function (id, courseId, users) { return this.request(`/groups/${id}/courses/${courseId}/assignments`, { method: 'POST', data: { users } }) }
 
 const removeChatFromGroup = function (id, channelId) { return this.request(`/groups/${id}/chats/${channelId}/remove`, { method: 'POST' }) }
 const removeQuestionFromGroup = function (id, questionId) { return this.request(`/groups/${id}/questions/${questionId}/remove`, { method: 'POST' }) }
@@ -316,6 +353,12 @@ const sendDebug = function (message) {
   return request('/debug', { method: 'POST', data })
 }
 
+const adminDeleteUsers = function (ids) { return this.request('/admin/users', { method: 'DELETE', data: { ids }, timeout: 120 }) }
+const adminGetAiUsage = function () { return this.request('/admin/ai-usage') }
+const adminCleanupData = function () { return this.request('/admin/cleanup') }
+const adminCleanupKeep = function (data) { return this.request('/admin/cleanup/keep', { method: 'POST', data }) }
+const adminCleanupCancelInvite = function (data) { return this.request('/admin/cleanup/invites', { method: 'DELETE', data }) }
+
 const api = {
   apiHost,
   defaultParams,
@@ -330,6 +373,15 @@ const api = {
   me,
   getUser,
   updateUser,
+  checkUsername,
+  getUserProfileFolder,
+  requestEmailChange,
+  verifyEmailChange,
+  cancelEmailChange,
+  requestAccountDeletion,
+  verifyAccountDeletion,
+  cancelAccountDeletion,
+  deleteMe,
   updateAvatar,
   uploadFile,
   markAllRead,
@@ -411,6 +463,10 @@ const api = {
   editMessage,
   followUser,
   unfollowUser,
+  followUserProfile,
+  unfollowUserProfile,
+  getFollowStatus,
+  getMyFollowers,
   followDeck,
   unfollowDeck,
   followTag,
@@ -424,6 +480,7 @@ const api = {
   deletePost,
   postTimelineComment,
   deleteComment,
+  editComment,
   likeComment,
   unlikeComment,
   votePoll,
@@ -447,11 +504,15 @@ const api = {
   registerPushToken,
   revokePushToken,
   syncBadge,
+  getWebPushKey,
+  saveWebPushSubscription,
+  deleteWebPushSubscription,
   getPublishedCardCategory,
   getPublishedCardByOriginalIds,
   createAndInviteUser,
   postQuizAnswer,
   getUserQuizAnswers,
+  answerContentQuiz,
   getCardStepsQuizCompletion,
   deleteQuiz,
   linkQuizToCard,
@@ -471,6 +532,19 @@ const api = {
   leaveGroup,
   inviteUserToGroup,
   acceptGroupInvite,
+  updateGroupMember,
+  getGroupStats,
+  getGroupContentStats,
+  getGroupCollectionStats,
+  getGroupQuizAnswers,
+  getOverviewStats,
+  getMyCourses,
+  getCourseProgress,
+  setCourseModule,
+  getGroupCourses,
+  setRequiredCourse,
+  getGroupCourseMembers,
+  assignCourse,
   removeChatFromGroup,
   removeQuestionFromGroup,
   getGroupUsers,
@@ -502,7 +576,14 @@ const api = {
   getGroupInviteData,
   deleteGroupInvite,
   getGroupInviteDataById,
-  fillCard
+  getGroupEmailInvites,
+  remindGroupEmailInvites,
+  fillCard,
+  adminDeleteUsers,
+  adminGetAiUsage,
+  adminCleanupData,
+  adminCleanupKeep,
+  adminCleanupCancelInvite
 }
 
 // export default api
